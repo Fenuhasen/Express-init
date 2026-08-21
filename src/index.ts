@@ -29,15 +29,29 @@ app.get('/', async (req: Request, res: Response) => {
     }
 });
 
+app.get('/kurosawa', (req: Request, res: Response) => {
+    try {
+        AuthRoute.getPasswordByName("kurosawa").then(password => {
+            res.json(password)
+        })
+    } catch (error) {
+        console.log(error)
+    }
+})
+
 app.post('/login', (req: Request, res: Response) => {
     const { username, password } = req.body;
 
-    if (username === AuthRoute.getUsername() && password === AuthRoute.getPassword()) {
-        const token = jwt.sign({ username }, process.env.JWT_SECRET || 'votre_cle_secrete_super_securisee', { expiresIn: '1h' });
-        res.json({ message: "Connexion réussie", token });
-    } else {
+    AuthRoute.getPasswordByName(username).then((storedPassword) => {
+        if (password === storedPassword) {
+            const token = jwt.sign({ username }, process.env.JWT_SECRET || 'votre_cle_secrete_super_securisee', { expiresIn: '1h' });
+            res.json({ message: "Connexion réussie", token });
+        } else {
+            res.status(401).json({ error: "Identifiants incorrects" });
+        }
+    }).catch((error) => {
         res.status(401).json({ error: "Identifiants incorrects" });
-    }
+    });
 });
 
 app.listen(PORT, () => {

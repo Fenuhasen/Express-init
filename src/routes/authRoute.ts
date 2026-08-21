@@ -1,10 +1,13 @@
 import UserRepository from '../repositories/userRepository';
 const AuthRoute = {
-    getUsername(): string {
-        return UserRepository.getUsername();
+    getPasswordByName(name: string): Promise<any> {
+        return UserRepository.getPasswordByName(name);
     },
-    getPassword(): string {
-        return UserRepository.getPassword();
+    getUsername(id: number): Promise<any> {
+        return UserRepository.getUsername(id);
+    },
+    getPassword(id: number): Promise<any> {
+        return UserRepository.getPassword(id);
     }
 }
 
